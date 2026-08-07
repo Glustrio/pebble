@@ -79,6 +79,8 @@ export interface Repo {
   allProblems(): Promise<Problem[]>
   allDistributions(): Promise<Distribution[]>
   allEdges(): Promise<DistributionEdge[]>
+  allSims(): Promise<SimulationMeta[]>
+  allParadoxes(): Promise<ParadoxCaseStudy[]>
   conceptsForUnit(unitId: string): Promise<ConceptAtom[]>
   // portability
   exportUserState(): Promise<string>
@@ -173,6 +175,12 @@ export function makeRepo(db: PebbleDb): Repo {
     },
     async allEdges() {
       return db.edges.toArray()
+    },
+    async allSims() {
+      return db.sims.toArray()
+    },
+    async allParadoxes() {
+      return db.paradoxes.toArray()
     },
     async conceptsForUnit(unitId) {
       return db.concepts.where('unitId').equals(unitId).toArray()
