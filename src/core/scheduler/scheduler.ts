@@ -13,6 +13,7 @@ import {
   Rating as FsrsRating,
   State as FsrsState,
   type Card as FsrsCard,
+  type Grade,
 } from 'ts-fsrs'
 
 export type Rating = 'Again' | 'Hard' | 'Good' | 'Easy'
@@ -49,7 +50,7 @@ export interface SchedulerOptions {
   enableFuzz?: boolean
 }
 
-const RATING_TO_FSRS: Record<Rating, FsrsRating> = {
+const RATING_TO_FSRS: Record<Rating, Grade> = {
   Again: FsrsRating.Again,
   Hard: FsrsRating.Hard,
   Good: FsrsRating.Good,
