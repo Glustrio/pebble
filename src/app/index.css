@@ -116,6 +116,17 @@ math-field { border: 1px solid var(--border); border-radius: 8px; padding: 0.35r
 .plot .tick { fill: var(--muted); font-size: 9px; }
 .plot .series { stroke: var(--accent); stroke-width: 2; }
 
+.hint-ladder { margin-top: 0.6rem; }
+.hint-list { display: flex; flex-direction: column; gap: 0.5rem; }
+.hint { border-left: 3px solid var(--accent); background: var(--accent-weak); padding: 0.5rem 0.8rem; border-radius: 0 8px 8px 0; }
+.hint-title { font-weight: 600; font-size: 0.9rem; }
+.hint-body { font-size: 0.92rem; }
+.hint-tex { margin-top: 0.3rem; }
+.hint-blocked { color: var(--danger); font-size: 0.85rem; }
+.hint-btn { margin-top: 0.5rem; }
+.fade-note { color: var(--muted); font-weight: 400; font-size: 0.8rem; }
+.faded-step summary { color: var(--accent); cursor: pointer; font-size: 0.85rem; }
+
 .hint-text { color: var(--muted); font-size: 0.9rem; }
 .done { text-align: center; }
 .math-error { color: var(--danger); font-family: monospace; }

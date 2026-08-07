@@ -8,7 +8,9 @@ import { lazy, Suspense, useState } from 'react'
 import type { Problem } from '../core/types'
 import type { Rating } from '../core/scheduler/scheduler'
 import type { GradeResult } from '../core/grading/grade'
+import { fadingLevel } from '../core/tutor/tutor'
 import { Math, RichText } from './math/Math'
+import { HintLadder } from './tutor/HintLadder'
 
 const MathInput = lazy(() => import('./math/MathInput').then((m) => ({ default: m.MathInput })))
 
@@ -18,15 +20,19 @@ interface Props {
   lastResult: GradeResult | null
   onSubmit: (input: string) => void
   onRate: (rating: Rating) => void
+  /** Current mastery estimate for this unit (0..1), drives worked-example fading. */
+  mastery?: number
 }
 
 const RATINGS: Rating[] = ['Again', 'Hard', 'Good', 'Easy']
 
-export function ProblemCard({ problem, answered, lastResult, onSubmit, onRate }: Props) {
+export function ProblemCard({ problem, answered, lastResult, onSubmit, onRate, mastery = 0 }: Props) {
   const [text, setText] = useState('')
   const [choice, setChoice] = useState<string | null>(null)
+  const [attemptTouched, setAttemptTouched] = useState(false)
 
   const a = problem.answer
+  const fade = fadingLevel(mastery)
 
   return (
     <div className="card problem-card">
@@ -48,7 +54,14 @@ export function ProblemCard({ problem, answered, lastResult, onSubmit, onRate }:
         <div className="answer-area">
           {(a.kind === 'numeric' || a.kind === 'expression') && (
             <Suspense fallback={<input className="text-input" placeholder="loading math input…" />}>
-              <MathInput value="" onChange={(_latex, ascii) => setText(ascii)} placeholder="your answer" />
+              <MathInput
+                value=""
+                onChange={(_latex, ascii) => {
+                  setText(ascii)
+                  setAttemptTouched(true)
+                }}
+                placeholder="your answer"
+              />
             </Suspense>
           )}
           {a.kind === 'multiple-choice' && (
@@ -79,6 +92,8 @@ export function ProblemCard({ problem, answered, lastResult, onSubmit, onRate }:
           >
             {a.kind === 'self-graded-proof' ? 'Reveal model answer' : 'Check answer'}
           </button>
+
+          <HintLadder problem={problem} attempted={attemptTouched || choice !== null} />
         </div>
       )}
 
@@ -93,18 +108,36 @@ export function ProblemCard({ problem, answered, lastResult, onSubmit, onRate }:
             </p>
           )}
 
-          <details open className="worked">
-            <summary>Worked solution</summary>
+          <details open={fade === 'full' || fade === 'completion'} className="worked">
+            <summary>
+              Worked solution{' '}
+              {fade !== 'full' && <span className="fade-note">({fade} — scaffolding faded as you improve)</span>}
+            </summary>
             <ol className="steps">
-              {problem.steps.map((s, i) => (
-                <li key={i}>
-                  <div className="step-prompt">{s.prompt}</div>
-                  <div className="step-expr">
-                    <Math tex={s.expression} display />
-                  </div>
-                  <div className="step-just">{s.justification}</div>
-                </li>
-              ))}
+              {problem.steps.map((s, i) => {
+                // Backward fading: at higher mastery, later steps are hidden first.
+                const total = problem.steps.length
+                const hideExpr =
+                  (fade === 'faded' && i >= total - 1) || fade === 'solve-alone'
+                return (
+                  <li key={i}>
+                    <div className="step-prompt">{s.prompt}</div>
+                    {hideExpr ? (
+                      <details className="faded-step">
+                        <summary>Show this step</summary>
+                        <div className="step-expr">
+                          <Math tex={s.expression} display />
+                        </div>
+                      </details>
+                    ) : (
+                      <div className="step-expr">
+                        <Math tex={s.expression} display />
+                      </div>
+                    )}
+                    <div className="step-just">{s.justification}</div>
+                  </li>
+                )
+              })}
             </ol>
             {a.kind === 'self-graded-proof' && (
               <div className="model-answer">

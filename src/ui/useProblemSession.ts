@@ -6,7 +6,7 @@
  * On each answer it grades (lazy math.js), records an attempt + BKT update, and
  * reschedules the card via FSRS from the self-rating.
  */
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useStore } from '../app/store'
 import type { Problem } from '../core/types'
 import type { Rating } from '../core/scheduler/scheduler'
@@ -23,6 +23,8 @@ export interface SessionState {
   total: number
   lastResult: GradeResult | null
   answered: boolean
+  /** Mastery estimate (0..1) for the current problem's unit; drives fading. */
+  mastery: number
   submit(input: string): Promise<GradeResult>
   rate(rating: Rating): Promise<void>
   reveal(): void
@@ -39,8 +41,22 @@ export function useProblemSession(problems: Problem[], seed = 1): SessionState {
   const [lastResult, setLastResult] = useState<GradeResult | null>(null)
   const [answered, setAnswered] = useState(false)
   const [revealed, setRevealed] = useState(false)
+  const [mastery, setMastery] = useState(0)
 
   const current = queue[index] ?? null
+
+  // Load the current unit's mastery when the problem changes.
+  useEffect(() => {
+    let cancelled = false
+    if (!current) return
+    void repo.allSkills().then((skills) => {
+      if (cancelled) return
+      setMastery(skills.find((s) => s.conceptId === current.unitId)?.pLearned ?? 0)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [current, repo])
 
   const submit = useCallback(
     async (input: string): Promise<GradeResult> => {
@@ -94,6 +110,7 @@ export function useProblemSession(problems: Problem[], seed = 1): SessionState {
     total: queue.length,
     lastResult,
     answered,
+    mastery,
     submit,
     rate,
     reveal: () => setRevealed(true),

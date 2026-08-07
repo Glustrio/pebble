@@ -56,6 +56,7 @@ function ReviewSession({ problems }: { problems: Problem[] }) {
         problem={session.current}
         answered={session.answered}
         lastResult={session.lastResult}
+        mastery={session.mastery}
         onSubmit={(input) => void session.submit(input)}
         onRate={(r) => void session.rate(r)}
       />
