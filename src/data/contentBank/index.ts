@@ -16,13 +16,21 @@ import { conceptsExtended } from './concepts_5_13'
 import { distributionsExtended } from './distributions_5_13'
 import { problemsExtended } from './problems_5_13'
 import { unitsInequalitiesMCMC, conceptsInequalitiesMCMC, problemsInequalitiesMCMC } from './units_10_12'
+import { problemsMore } from './problems_more'
+import { problemsU2 } from './problems_u2'
 
 export const contentBank: ContentBank = {
   units: [...units, ...unitsExtended, ...unitsInequalitiesMCMC].sort((a, b) => a.number - b.number),
   concepts: [...concepts, ...conceptsExtended, ...conceptsInequalitiesMCMC],
   distributions: [...distributions, ...distributionsExtended],
   edges: distributionEdges,
-  problems: [...problems, ...problemsExtended, ...problemsInequalitiesMCMC],
+  problems: [
+    ...problems,
+    ...problemsExtended,
+    ...problemsInequalitiesMCMC,
+    ...problemsMore,
+    ...problemsU2,
+  ],
   sims,
   paradoxes,
 }
