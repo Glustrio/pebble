@@ -1,20 +1,24 @@
 import { useEffect, useState } from 'react'
 import { useStore } from '../../app/store'
-import type { Unit, ConceptAtom, Distribution } from '../../core/types'
+import type { Unit, ConceptAtom, Distribution, DistributionEdge } from '../../core/types'
 import { Math, RichText } from '../math/Math'
+import { FamilyTree } from '../viz/FamilyTree'
 
 export function LearnRoute({ param }: { param?: string }) {
   const { repo } = useStore()
   const [units, setUnits] = useState<Unit[]>([])
   const [concepts, setConcepts] = useState<ConceptAtom[]>([])
   const [distributions, setDistributions] = useState<Distribution[]>([])
+  const [edges, setEdges] = useState<DistributionEdge[]>([])
   const [openUnit, setOpenUnit] = useState<string | undefined>(param)
+  const [showTree, setShowTree] = useState(false)
 
   useEffect(() => {
     void (async () => {
       const us = await repo.allUnits()
       setUnits(us)
       setDistributions(await repo.allDistributions())
+      setEdges(await repo.allEdges())
       const all = await Promise.all(us.map((u) => repo.conceptsForUnit(u.id)))
       setConcepts(all.flat())
     })()
@@ -23,6 +27,16 @@ export function LearnRoute({ param }: { param?: string }) {
   return (
     <div className="learn">
       <h2>Learn</h2>
+
+      {distributions.length > 0 && (
+        <div className="card">
+          <button className="unit-header" onClick={() => setShowTree((s) => !s)}>
+            <span className="unit-title">Distribution family tree</span>
+            <span className="chev">{showTree ? '▾' : '▸'}</span>
+          </button>
+          {showTree && <FamilyTree distributions={distributions} edges={edges} />}
+        </div>
+      )}
       {units.map((u) => {
         const unitConcepts = concepts.filter((c) => c.unitId === u.id)
         const unitDists = distributions.filter((d) => d.unitId === u.id)

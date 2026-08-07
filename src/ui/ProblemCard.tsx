@@ -22,11 +22,13 @@ interface Props {
   onRate: (rating: Rating) => void
   /** Current mastery estimate for this unit (0..1), drives worked-example fading. */
   mastery?: number
+  /** True if this item was just auto-suspended as a leech. */
+  leeched?: boolean
 }
 
 const RATINGS: Rating[] = ['Again', 'Hard', 'Good', 'Easy']
 
-export function ProblemCard({ problem, answered, lastResult, onSubmit, onRate, mastery = 0 }: Props) {
+export function ProblemCard({ problem, answered, lastResult, onSubmit, onRate, mastery = 0, leeched = false }: Props) {
   const [text, setText] = useState('')
   const [choice, setChoice] = useState<string | null>(null)
   const [attemptTouched, setAttemptTouched] = useState(false)
@@ -151,6 +153,14 @@ export function ProblemCard({ problem, answered, lastResult, onSubmit, onRate, m
               </div>
             )}
           </details>
+
+          {leeched && (
+            <p className="leech-notice">
+              ⚠️ You've missed this several times — it's now a “leech” and has been suspended from
+              review. Consider splitting it into smaller cards or revisiting the underlying concept in
+              Learn.
+            </p>
+          )}
 
           <div className="rating-row">
             <span className="rating-label">How well did you know it?</span>

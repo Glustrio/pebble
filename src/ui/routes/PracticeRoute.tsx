@@ -102,6 +102,7 @@ function Session({ problems, onExit }: { problems: Problem[]; onExit: () => void
         answered={session.answered}
         lastResult={session.lastResult}
         mastery={session.mastery}
+        leeched={session.leechFlag === session.current.id}
         onSubmit={(input) => void session.submit(input)}
         onRate={(r) => void session.rate(r)}
       />

@@ -14,6 +14,7 @@ import { newCard } from '../core/scheduler/scheduler'
 import { buildInterleavedQueue } from '../core/selector/selector'
 import { makeRng } from '../core/rng/rng'
 import { updateSkill, initSkill } from '../core/mastery/bkt'
+import { isLeech } from '../core/scheduler/leech'
 import { gradeAnswer } from './grade-lazy'
 import type { GradeResult } from '../core/grading/grade'
 
@@ -25,6 +26,8 @@ export interface SessionState {
   answered: boolean
   /** Mastery estimate (0..1) for the current problem's unit; drives fading. */
   mastery: number
+  /** Item id just auto-suspended as a leech, if any (for a UI notice). */
+  leechFlag: string | null
   submit(input: string): Promise<GradeResult>
   rate(rating: Rating): Promise<void>
   reveal(): void
@@ -42,6 +45,7 @@ export function useProblemSession(problems: Problem[], seed = 1): SessionState {
   const [answered, setAnswered] = useState(false)
   const [revealed, setRevealed] = useState(false)
   const [mastery, setMastery] = useState(0)
+  const [leechFlag, setLeechFlag] = useState<string | null>(null)
 
   const current = queue[index] ?? null
 
@@ -95,11 +99,17 @@ export function useProblemSession(problems: Problem[], seed = 1): SessionState {
           scheduled_days: log.scheduled_days,
           review: log.review.toISOString(),
         })
+        // Auto-suspend leeches (repeatedly failed cards) and flag for the user.
+        if (isLeech(card.lapses)) {
+          await repo.suspendCard(current.id)
+          setLeechFlag(current.id)
+        }
       }
       setIndex((i) => i + 1)
       setLastResult(null)
       setAnswered(false)
       setRevealed(false)
+      setLeechFlag(null)
     },
     [current, repo, scheduler],
   )
@@ -111,6 +121,7 @@ export function useProblemSession(problems: Problem[], seed = 1): SessionState {
     lastResult,
     answered,
     mastery,
+    leechFlag,
     submit,
     rate,
     reveal: () => setRevealed(true),
