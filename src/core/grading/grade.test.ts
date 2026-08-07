@@ -58,6 +58,16 @@ describe('gradeExpression (numeric random-sampling equivalence)', () => {
     expect(r.correct).toBe(false)
   })
 
+  it('accepts an expression whose free var is only defined on (0,1)', () => {
+    // Inverse-CDF style answer: 1-U must stay positive for log to be defined.
+    const r = gradeExpression('sqrt(-log(1-U))', {
+      kind: 'expression',
+      canonical: 'sqrt(-log(1-U))',
+      freeVars: ['U'],
+    })
+    expect(r.correct).toBe(true)
+  })
+
   it('flags right-value-wrong-form vs plain wrong (does not throw on parse error)', () => {
     const r = gradeExpression('garbage(((', {
       kind: 'expression',

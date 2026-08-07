@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { contentBank, problems, distributions } from './index'
+import { contentBank } from './index'
 import { validateBank } from './validate'
 import { gradeNumeric, gradeExpression } from '../../core/grading/grade'
+
+const problems = contentBank.problems ?? []
+const distributions = contentBank.distributions ?? []
 
 describe('shipped content bank', () => {
   it('passes structural validation with no issues', () => {
@@ -9,14 +12,16 @@ describe('shipped content bank', () => {
     expect(issues).toEqual([])
   })
 
-  it('covers Units 1–4', () => {
+  it('covers all 13 units', () => {
     const unitIds = new Set((contentBank.units ?? []).map((u) => u.id))
-    expect(unitIds).toEqual(new Set(['u1', 'u2', 'u3', 'u4']))
+    expect(unitIds).toEqual(
+      new Set(['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8', 'u9', 'u10', 'u11', 'u12', 'u13']),
+    )
   })
 
   it('has a healthy number of problems and concepts', () => {
-    expect((contentBank.problems ?? []).length).toBeGreaterThanOrEqual(12)
-    expect((contentBank.concepts ?? []).length).toBeGreaterThanOrEqual(15)
+    expect((contentBank.problems ?? []).length).toBeGreaterThanOrEqual(60)
+    expect((contentBank.concepts ?? []).length).toBeGreaterThanOrEqual(60)
   })
 
   it("every which-distribution answer references a real distribution", () => {

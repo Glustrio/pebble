@@ -60,25 +60,41 @@ export function gradeExpression(
   const samples = opts.samples ?? 12
   const tolerance = opts.tolerance ?? 1e-6
 
-  // Sample the free variables over a modest positive range. We keep values
-  // integer-ish and >= 2 so factorials/combinatorial forms stay well-defined,
-  // and require k <= n when both appear (a common Stat 110 pairing).
-  let evaluatedAny = false
-  for (let s = 0; s < samples; s++) {
+  // Sample the free variables. We try an integer-ish range first (so factorials
+  // and combinatorial forms stay well-defined), and if the canonical is
+  // undefined there, retry the same sample with a fractional value in (0,1) —
+  // this covers probability-domain variables (e.g. inverse-CDF answers where
+  // 1-U must stay positive) without special-casing variable names.
+  const integerScope = (s: number): Record<string, number> => {
     const scope: Record<string, number> = {}
     for (const varName of spec.freeVars) {
-      // deterministic-ish spread without importing rng (keep grader dependency-free)
       scope[varName] = 2 + ((s * 7 + varName.charCodeAt(0)) % 9)
     }
     if ('n' in scope && 'k' in scope && scope.k! > scope.n!) {
       ;[scope.n, scope.k] = [scope.k!, scope.n!]
     }
-    const a = tryEval(input, scope)
-    const b = tryEval(spec.canonical, scope)
-    if (b === null) continue // canonical undefined at this point; skip
-    if (a === null) return { correct: false, parseError: true }
-    evaluatedAny = true
-    if (!approxEqual(a, b, tolerance)) return { correct: false }
+    return scope
+  }
+  const fractionalScope = (s: number): Record<string, number> => {
+    const scope: Record<string, number> = {}
+    for (const varName of spec.freeVars) {
+      // Spread of distinct values strictly inside (0,1).
+      scope[varName] = 0.1 + (((s * 7 + varName.charCodeAt(0)) % 8) + 0.5) * 0.1
+    }
+    return scope
+  }
+
+  let evaluatedAny = false
+  for (let s = 0; s < samples; s++) {
+    for (const scope of [integerScope(s), fractionalScope(s)]) {
+      const b = tryEval(spec.canonical, scope)
+      if (b === null) continue // canonical undefined here; try the next scope
+      const a = tryEval(input, scope)
+      if (a === null) return { correct: false, parseError: true }
+      evaluatedAny = true
+      if (!approxEqual(a, b, tolerance)) return { correct: false }
+      break // this sample evaluated cleanly; move to the next sample
+    }
   }
   if (!evaluatedAny) return { correct: false, parseError: true }
   return { correct: true }
