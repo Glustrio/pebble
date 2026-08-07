@@ -20,7 +20,7 @@ interface Store {
 
 const StoreContext = createContext<Store | null>(null)
 
-const BANK_VERSION = 2 // bump to force a content-bank reload
+const BANK_VERSION = 3 // bump to force a content-bank reload
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const dbRef = useRef<PebbleDb | null>(null)

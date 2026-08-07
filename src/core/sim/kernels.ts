@@ -47,6 +47,32 @@ export function gamblersRuin(rng: Rng, start: number, total: number, p: number):
   return fortune <= 0
 }
 
+/**
+ * One coupon-collector trial: draw uniformly from n coupon types with
+ * replacement until all n are seen; return the number of draws. Expected value
+ * is n·H_n (the n-th harmonic number times n).
+ */
+export function couponCollector(rng: Rng, n: number): number {
+  const seen = new Set<number>()
+  let draws = 0
+  while (seen.size < n) {
+    seen.add(rng.int(0, n - 1))
+    draws++
+  }
+  return draws
+}
+
+/**
+ * One Law-of-Large-Numbers trial: average n fair-coin flips (mean 0.5) and
+ * return whether the sample mean lands within `tol` of 0.5. As n grows, this is
+ * true more and more often — the LLN in action.
+ */
+export function sampleMeanWithin(rng: Rng, n: number, tol: number): boolean {
+  let sum = 0
+  for (let i = 0; i < n; i++) sum += rng.bernoulli(0.5) ? 1 : 0
+  return Math.abs(sum / n - 0.5) <= tol
+}
+
 /** A kernel callable from the worker: takes rng + a numeric param bag → boolean. */
 export type SimKernel = (rng: Rng, params: Record<string, number>) => boolean
 
@@ -54,4 +80,8 @@ export const KERNELS: Record<string, SimKernel> = {
   'monty-hall': (rng, p) => montyHall(rng, (p.switch ?? 1) !== 0),
   birthday: (rng, p) => birthdayMatch(rng, p.people ?? 23, p.days ?? 365),
   'gamblers-ruin': (rng, p) => gamblersRuin(rng, p.start ?? 2, p.total ?? 5, p.p ?? 0.5),
+  // Boolean framing for the convergence plot: P(collecting all n takes > threshold draws).
+  'coupon-collector': (rng, p) => couponCollector(rng, p.n ?? 5) > (p.threshold ?? 11),
+  // P(sample mean of n fair flips is within tol of 0.5) — rises toward 1 with n.
+  lln: (rng, p) => sampleMeanWithin(rng, p.n ?? 50, p.tol ?? 0.05),
 }

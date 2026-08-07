@@ -3,6 +3,7 @@ import { useStore } from '../../app/store'
 import type { Unit, ConceptAtom, Distribution, DistributionEdge } from '../../core/types'
 import { Math, RichText } from '../math/Math'
 import { FamilyTree } from '../viz/FamilyTree'
+import { sectionResources } from '../../data/resources'
 
 export function LearnRoute({ param }: { param?: string }) {
   const { repo } = useStore()
@@ -61,6 +62,13 @@ export function LearnRoute({ param }: { param?: string }) {
                     <p>
                       <RichText text={c.body} />
                     </p>
+                    <div className="concept-links">
+                      {sectionResources(c.sectionRef).map((l) => (
+                        <a key={l.url} href={l.url} target="_blank" rel="noreferrer noopener" className="section-link">
+                          {l.label} ↗
+                        </a>
+                      ))}
+                    </div>
                   </div>
                 ))}
 

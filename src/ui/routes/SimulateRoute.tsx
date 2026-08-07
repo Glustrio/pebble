@@ -2,12 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../../app/store'
 import type { SimulationMeta, ParadoxCaseStudy } from '../../core/types'
 import type { SimProgress, SimRequest } from '../../workers/sim.worker'
+import { RepresentationSwitcher } from '../viz/RepresentationSwitcher'
 
 export function SimulateRoute({ param }: { param?: string }) {
   const { repo } = useStore()
   const [sims, setSims] = useState<SimulationMeta[]>([])
   const [paradoxes, setParadoxes] = useState<ParadoxCaseStudy[]>([])
   const [activeId, setActiveId] = useState<string | undefined>(param)
+  const [showBayes, setShowBayes] = useState(false)
 
   useEffect(() => {
     void (async () => {
@@ -21,11 +23,19 @@ export function SimulateRoute({ param }: { param?: string }) {
   if (!active) {
     return (
       <div className="simulate">
-        <h2>Simulations</h2>
+        <h2>Simulations &amp; intuition builders</h2>
         <p className="hint-text">
           Guess first, then run thousands of trials and watch the empirical result converge to theory.
           This is how the counterintuitive results become obvious.
         </p>
+
+        <div className="card">
+          <button className="unit-header" onClick={() => setShowBayes((s) => !s)}>
+            <span className="unit-title">Bayes &amp; base rates — multi-representation explorer</span>
+            <span className="chev">{showBayes ? '▾' : '▸'}</span>
+          </button>
+          {showBayes && <RepresentationSwitcher />}
+        </div>
         <div className="sim-grid">
           {sims.map((s) => {
             const par = paradoxes.find((p) => p.simId === s.id)

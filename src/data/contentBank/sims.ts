@@ -43,6 +43,32 @@ export const sims: SimulationMeta[] = [
     theoretical: 'For a fair game (p=0.5), P(ruin) = (total − start)/total.',
     defaultTrials: 10000,
   },
+  {
+    id: 'sim-coupon-collector',
+    title: 'Coupon Collector',
+    kernelId: 'coupon-collector',
+    description:
+      'Collecting n distinct coupons, one uniformly random per box: what fraction of the time does it take MORE than a threshold number of boxes?',
+    params: [
+      { key: 'n', label: 'Number of coupon types', min: 2, max: 30, step: 1, default: 5 },
+      { key: 'threshold', label: 'Box threshold', min: 3, max: 120, step: 1, default: 11 },
+    ],
+    theoretical: 'Expected boxes to collect all n is n·H_n (n=5 → ≈ 11.4).',
+    defaultTrials: 10000,
+  },
+  {
+    id: 'sim-lln',
+    title: 'Law of Large Numbers',
+    kernelId: 'lln',
+    description:
+      'Average n fair-coin flips: how often does the sample mean land within a tolerance of the true mean 0.5? Increase n and watch it rise toward 1.',
+    params: [
+      { key: 'n', label: 'Flips per sample', min: 5, max: 1000, step: 5, default: 50 },
+      { key: 'tol', label: 'Tolerance around 0.5', min: 0.01, max: 0.2, step: 0.01, default: 0.05 },
+    ],
+    theoretical: 'As n → ∞, the sample mean converges to 0.5, so this probability → 1.',
+    defaultTrials: 5000,
+  },
 ]
 
 export const paradoxes: ParadoxCaseStudy[] = [
@@ -72,5 +98,23 @@ export const paradoxes: ParadoxCaseStudy[] = [
       'Even at fair odds, the smaller bankroll is likely to be wiped out first: P(ruin) = (total − start)/total. Against unlimited wealth, ruin is certain.',
     simId: 'sim-gamblers-ruin',
     relatedConceptIds: ['conditional-definition', 'law-of-total-probability'],
+  },
+  {
+    id: 'paradox-coupon-collector',
+    title: 'Coupon Collector',
+    misconception: 'Expecting to finish in roughly n boxes — the last few coupons take far longer.',
+    narrative:
+      'The final coupons are rare to draw, so the tail dominates: expected boxes is n·H_n ≈ n·ln n, not n. The wait to complete a set grows faster than intuition suggests.',
+    simId: 'sim-coupon-collector',
+    relatedConceptIds: ['expectation-definition', 'linearity-expectation'],
+  },
+  {
+    id: 'paradox-lln',
+    title: 'Law of Large Numbers',
+    misconception: 'The gambler’s fallacy — thinking short runs must "balance out" quickly.',
+    narrative:
+      'Averages converge only in the long run. A small sample can sit far from the mean; it is the LONG-run average that settles down, not any short streak.',
+    simId: 'sim-lln',
+    relatedConceptIds: ['expectation-definition'],
   },
 ]

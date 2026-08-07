@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { montyHall, birthdayMatch, gamblersRuin, KERNELS } from './kernels'
+import { montyHall, birthdayMatch, gamblersRuin, couponCollector, sampleMeanWithin, KERNELS } from './kernels'
 import { makeRng } from '../rng/rng'
 
 describe('montyHall', () => {
@@ -63,11 +63,45 @@ describe('gamblersRuin', () => {
   })
 })
 
+describe('couponCollector', () => {
+  it('needs at least n draws to collect n coupons', () => {
+    const rng = makeRng(3)
+    for (let i = 0; i < 50; i++) expect(couponCollector(rng, 5)).toBeGreaterThanOrEqual(5)
+  })
+
+  it('averages about n·H_n draws (n=5 → ~11.4)', () => {
+    const rng = makeRng(21)
+    let total = 0
+    const trials = 5000
+    for (let i = 0; i < trials; i++) total += couponCollector(rng, 5)
+    const avg = total / trials
+    // n*H_n = 5*(1+1/2+1/3+1/4+1/5) = 11.4166...
+    expect(avg).toBeGreaterThan(10.5)
+    expect(avg).toBeLessThan(12.3)
+  })
+})
+
+describe('sampleMeanWithin (LLN demo)', () => {
+  it('is more likely to be near the mean with a larger sample', () => {
+    const rngSmall = makeRng(1)
+    const rngBig = makeRng(1)
+    const n = 4000
+    let small = 0
+    let big = 0
+    // fair coin mean 0.5; count how often the sample mean lands within 0.05 of 0.5
+    for (let i = 0; i < n; i++) if (sampleMeanWithin(rngSmall, 10, 0.05)) small++
+    for (let i = 0; i < n; i++) if (sampleMeanWithin(rngBig, 500, 0.05)) big++
+    expect(big).toBeGreaterThan(small)
+  })
+})
+
 describe('KERNELS registry', () => {
   it('maps kernel ids to functions used by the worker', () => {
     expect(typeof KERNELS['monty-hall']).toBe('function')
     expect(typeof KERNELS['birthday']).toBe('function')
     expect(typeof KERNELS['gamblers-ruin']).toBe('function')
+    expect(typeof KERNELS['coupon-collector']).toBe('function')
+    expect(typeof KERNELS['lln']).toBe('function')
   })
 
   it('a registry kernel returns a boolean trial outcome', () => {

@@ -6,6 +6,7 @@ import { PracticeRoute } from '../ui/routes/PracticeRoute'
 import { ReviewRoute } from '../ui/routes/ReviewRoute'
 import { SimulateRoute } from '../ui/routes/SimulateRoute'
 import { DashboardRoute } from '../ui/routes/DashboardRoute'
+import { ResourcesRoute } from '../ui/routes/ResourcesRoute'
 
 const NAV: { key: RouteKey; label: string }[] = [
   { key: 'home', label: 'Home' },
@@ -14,6 +15,7 @@ const NAV: { key: RouteKey; label: string }[] = [
   { key: 'review', label: 'Review' },
   { key: 'simulate', label: 'Simulate' },
   { key: 'dashboard', label: 'Progress' },
+  { key: 'resources', label: 'Textbook' },
 ]
 
 function Chrome() {
@@ -43,6 +45,7 @@ function Chrome() {
         {route.key === 'review' && <ReviewRoute />}
         {route.key === 'simulate' && <SimulateRoute param={route.param} />}
         {route.key === 'dashboard' && <DashboardRoute />}
+        {route.key === 'resources' && <ResourcesRoute />}
         {route.key === 'editor' && <div className="card">Editor — coming in a later phase.</div>}
       </main>
       <footer className="footer">

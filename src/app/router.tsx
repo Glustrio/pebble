@@ -5,9 +5,26 @@
  */
 import { useEffect, useState } from 'react'
 
-export type RouteKey = 'home' | 'learn' | 'practice' | 'review' | 'simulate' | 'dashboard' | 'editor'
+export type RouteKey =
+  | 'home'
+  | 'learn'
+  | 'practice'
+  | 'review'
+  | 'simulate'
+  | 'dashboard'
+  | 'resources'
+  | 'editor'
 
-const VALID: RouteKey[] = ['home', 'learn', 'practice', 'review', 'simulate', 'dashboard', 'editor']
+const VALID: RouteKey[] = [
+  'home',
+  'learn',
+  'practice',
+  'review',
+  'simulate',
+  'dashboard',
+  'resources',
+  'editor',
+]
 
 export function parseHash(hash: string): { key: RouteKey; param?: string } {
   const clean = hash.replace(/^#\/?/, '')

@@ -139,6 +139,28 @@ math-field { border: 1px solid var(--border); border-radius: 8px; padding: 0.35r
 .tree-svg .node-label { fill: var(--fg); font-size: 11px; font-weight: 600; }
 .tree-svg .edge-label { fill: var(--fg); font-size: 9px; }
 
+.resource-list { display: flex; flex-direction: column; gap: 0.8rem; }
+.resource { text-decoration: none; color: inherit; display: block; }
+.resource:hover { border-color: var(--accent); }
+.resource-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem; }
+.resource-note { color: var(--muted); font-size: 0.9rem; margin: 0.2rem 0; }
+.concept-links { display: flex; gap: 0.9rem; margin-top: 0.3rem; }
+.section-link { color: var(--accent); font-size: 0.82rem; text-decoration: none; }
+.section-link:hover { text-decoration: underline; }
+
+.rep-switcher { margin-top: 0.8rem; }
+.rep-tabs { display: flex; gap: 0.3rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+.rep-tab { border: 1px solid var(--border); background: var(--surface); padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.82rem; color: var(--muted); }
+.rep-tab.active { background: var(--accent-weak); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+.rep-panel { border: 1px solid var(--border); border-radius: 8px; padding: 0.8rem; }
+.freq-tree { font-size: 0.9rem; line-height: 1.7; }
+.two-way { border-collapse: collapse; width: 100%; }
+.two-way th, .two-way td { border: 1px solid var(--border); padding: 0.4rem 0.6rem; text-align: center; }
+.two-way th { background: var(--pill); }
+.icon-array { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; max-width: 420px; }
+.icon-dot { width: 100%; aspect-ratio: 1; border-radius: 2px; }
+.rep-caption { color: var(--muted); font-size: 0.85rem; margin-top: 0.5rem; }
+
 .hint-text { color: var(--muted); font-size: 0.9rem; }
 .done { text-align: center; }
 .math-error { color: var(--danger); font-family: monospace; }
