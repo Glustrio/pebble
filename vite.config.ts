@@ -16,6 +16,16 @@ export default defineConfig({
         background_color: '#ffffff',
         display: 'standalone',
       },
+      workbox: {
+        // Precache everything so the app — including math.js grading and the
+        // MathLive input — works fully offline. The math chunks are large but
+        // under the 3 MiB cap; without them, offline grading would break.
+        globPatterns: ['**/*.{js,css,html,woff,woff2,ttf}'],
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        navigateFallback: 'index.html',
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+      },
     }),
   ],
   worker: { format: 'es' },

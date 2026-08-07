@@ -155,6 +155,7 @@ function ConvergencePlot({ history }: { history: number[] }) {
 
   return (
     <svg className="plot" viewBox={`0 0 ${w} ${h}`} role="img" aria-label="convergence plot">
+      <title>Empirical proportion converging toward the theoretical value as trials accumulate</title>
       <line x1={pad} y1={h - pad} x2={w - pad} y2={h - pad} className="axis" />
       <line x1={pad} y1={pad} x2={pad} y2={h - pad} className="axis" />
       {[0, 0.25, 0.5, 0.75, 1].map((t) => (
